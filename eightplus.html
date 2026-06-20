@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Age 8–12 | Extempore & Debate</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(150deg, #e3f2fd 0%, #e0f7fa 50%, #e8f5e9 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 20px; width: 100%; max-width: 720px; }
+    .header-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #42a5f5, #1976d2);
+      color: white; font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; padding: 5px 18px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .header h1 { font-size: clamp(22px, 4vw, 38px); font-weight: 800; color: #0d47a1; line-height: 1.15; }
+    .header h1 span { color: #1976d2; }
+    .category-badge {
+      background: white; border-radius: 14px; padding: 12px 24px;
+      max-width: 480px; margin: 14px auto 0;
+      box-shadow: 0 4px 16px rgba(25,118,210,0.1); text-align: center;
+    }
+    .cat-name { font-size: 16px; font-weight: 700; color: #0d47a1; }
+    .cat-age  { font-size: 12px; color: #42a5f5; margin-top: 3px; }
+
+    /* ── Screens ── */
+    .screen { width: 100%; max-width: 720px; }
+    .hidden { display: none !important; }
+    .screen-title { text-align: center; color: #0d47a1; font-size: 18px; font-weight: 600; margin: 0 0 20px; }
+
+    /* ── Theme Cards ── */
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 540px) { .theme-grid { grid-template-columns: 1fr; } }
+
+    .theme-card {
+      background: white; border: 2px solid transparent; border-radius: 22px;
+      padding: 32px 20px 26px; cursor: pointer; text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      box-shadow: 0 6px 24px rgba(25,118,210,0.1); position: relative; overflow: hidden;
+    }
+    .theme-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 5px; border-radius: 22px 22px 0 0;
+    }
+    .theme-card:nth-child(1)::before { background: linear-gradient(90deg, #42a5f5, #1976d2); }
+    .theme-card:nth-child(2)::before { background: linear-gradient(90deg, #26c6da, #00838f); }
+    .theme-card:hover { transform: translateY(-6px); box-shadow: 0 14px 40px rgba(25,118,210,0.2); border-color: #42a5f5; }
+    .theme-card .icon { font-size: 48px; margin-bottom: 14px; display: block; }
+    .theme-card .theme-label { font-size: 11px; font-weight: 700; color: #90caf9; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+    .theme-card h3 { color: #0d47a1; font-size: 15px; font-weight: 700; line-height: 1.5; }
+    .theme-card .tap-hint { margin-top: 14px; font-size: 12px; color: #42a5f5; font-weight: 600; }
+
+    /* ── Topic Cards Grid ── */
+    .topic-grid-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+
+    .selected-theme-title {
+      font-size: 14px; font-weight: 700; color: #1976d2;
+      background: rgba(66,165,245,0.12); border-radius: 10px;
+      padding: 6px 14px; display: inline-block;
+    }
+
+    .pick-status {
+      font-size: 13px; font-weight: 700; color: #42a5f5;
+      background: white; border-radius: 20px; padding: 6px 16px;
+      box-shadow: 0 2px 10px rgba(25,118,210,0.12);
+      transition: color 0.3s;
+    }
+
+    .pick-status.done { color: #2e7d32; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 560px) { .card-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 400px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* ── 3D Flip Card ── */
+    .card-wrap {
+      perspective: 900px;
+      height: 120px;
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+
+    .card-wrap.locked {
+      opacity: 0.28;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-inner.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, #1565c0, #0d47a1);
+      box-shadow: 0 4px 14px rgba(13,71,161,0.3);
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-front:hover { background: linear-gradient(135deg, #1976d2, #1565c0); }
+
+    .card-num {
+      font-size: 30px; font-weight: 800; color: white; line-height: 1;
+    }
+
+    .card-dots { display: flex; gap: 4px; }
+    .card-dots span {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+
+    .card-back {
+      background: white;
+      transform: rotateY(180deg);
+      border: 2px solid #bbdefb;
+      box-shadow: 0 4px 14px rgba(13,71,161,0.12);
+      flex-direction: column;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .card-back.chosen {
+      border-color: #26a69a;
+      box-shadow: 0 4px 20px rgba(38,166,154,0.35);
+    }
+
+    .card-check { font-size: 16px; display: none; }
+    .card-back.chosen .card-check { display: block; }
+
+    .card-topic-text {
+      font-size: 10.5px; font-weight: 600; color: #0d47a1; line-height: 1.4;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    }
+
+    /* ── Buttons ── */
+    .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px; border-radius: 50px; border: none;
+      font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #42a5f5, #1976d2); color: white;
+      box-shadow: 0 6px 20px rgba(25,118,210,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(25,118,210,0.4); }
+    .btn-secondary {
+      background: white; color: #0d47a1; border: 2px solid #bbdefb;
+      box-shadow: 0 4px 14px rgba(25,118,210,0.08);
+    }
+    .btn-secondary:hover { transform: translateY(-2px); border-color: #42a5f5; }
+    .btn-teal {
+      background: linear-gradient(135deg, #26c6da, #00838f); color: white;
+      box-shadow: 0 6px 20px rgba(0,131,143,0.3);
+    }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,131,143,0.4); }
+
+    /* ── Confetti ── */
+    .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+    .confetti-piece { position: absolute; opacity: 0; top: 50%; left: 50%; }
+    @keyframes confettiFall {
+      0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+
+    /* Shuffle flip-back */
+    @keyframes cardReset {
+      0%   { transform: rotateY(180deg) scale(1); }
+      40%  { transform: rotateY(90deg) scale(0.9); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+    .card-inner.resetting { animation: cardReset 0.45s ease-in-out forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-badge">🏆 Competition Day</div>
+    <h1>Extempore <span>&</span> Debate<br/>Competition</h1>
+    <div class="category-badge">
+      <div class="cat-name">Category 2 — On the Spot Interaction</div>
+      <div class="cat-age">Age Group: 8 – 12 years</div>
+    </div>
+  </div>
+
+  <!-- ── Screen 1: Theme Selection ── -->
+  <div class="screen" id="theme-screen">
+    <div class="screen-title">✨ Choose Your Theme</div>
+    <div class="theme-grid">
+      <div class="theme-card" onclick="selectTheme(0)">
+        <span class="icon">🌱</span>
+        <div class="theme-label">Theme 1</div>
+        <h3>Contribution of Dayalbagh in SDG</h3>
+        <div class="tap-hint">Tap to select →</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(1)">
+        <span class="icon">🔬</span>
+        <div class="theme-label">Theme 2</div>
+        <h3>Application of STEM in Dayalbagh Way of Living</h3>
+        <div class="tap-hint">Tap to select →</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:28px">
+      <a class="btn btn-secondary" href="index.html">← Back to Age Groups</a>
+    </div>
+  </div>
+
+  <!-- ── Screen 2: Numbered Topic Cards ── -->
+  <div class="screen hidden" id="cards-screen">
+    <div class="topic-grid-header">
+      <div class="selected-theme-title" id="selected-theme-title"></div>
+      <div class="pick-status" id="pick-status">Pick 2 cards</div>
+    </div>
+
+    <div class="card-grid" id="card-grid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-teal hidden" id="btn-shuffle" onclick="shuffleAgain()">🔀 Shuffle Again</button>
+      <button class="btn btn-secondary" onclick="goToThemes()">← Back to Themes</button>
+    </div>
+  </div>
+
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+
+  <script>
+    const themes = [
+      {
+        title: 'Contribution of Dayalbagh in SDG',
+        topics: [
+          'Dayalbagh and SDG 6: Rainwater Harvesting & Clean Water',
+          'Solar Energy Initiatives aligned with SDG 7',
+          'Organic Farming & Zero Hunger (SDG 2)',
+          'Dayalbagh Educational Institutions and SDG 4',
+          'Community Health & Well-being (SDG 3)',
+          'Sustainable Urban Planning in Dayalbagh (SDG 11)',
+          'Cottage Industries and Decent Livelihood (SDG 8)',
+          'Waste Reduction and Recycling (SDG 12)',
+          'Reducing Carbon Footprint in Dayalbagh (SDG 13)',
+          'Preserving Biodiversity and Green Cover (SDG 15)'
+        ]
+      },
+      {
+        title: 'Application of STEM in Dayalbagh Way of Living',
+        topics: [
+          'Science in Organic Farming & Soil Testing',
+          'Technology in Dairy Management at Dayalbagh',
+          'Engineering Solutions for Water Conservation',
+          'Mathematics in Eco-Friendly Architecture Design',
+          'Solar and Biogas: Renewable Energy Science',
+          'IT for Community Resource Management',
+          'Environmental Science in Waste Handling',
+          'Biotechnology in Sustainable Agriculture',
+          'Food Science and Preservation Techniques',
+          'STEM Applications in Traditional Handcraft Industries'
+        ]
+      }
+    ];
+
+    let currentTheme  = null;
+    let shuffledTopics = [];
+    let flippedSet    = new Set();  // indices of flipped cards
+    const MAX_SELECT  = 2;
+
+    /* ── Navigation ── */
+    function selectTheme(index) {
+      currentTheme = index;
+      document.getElementById('selected-theme-title').textContent = `Theme ${index + 1}: ${themes[index].title}`;
+      document.getElementById('theme-screen').classList.add('hidden');
+      document.getElementById('cards-screen').classList.remove('hidden');
+      setupCards();
+    }
+
+    function goToThemes() {
+      document.getElementById('cards-screen').classList.add('hidden');
+      document.getElementById('theme-screen').classList.remove('hidden');
+      flippedSet.clear();
+    }
+
+    /* ── Card Setup & Shuffle ── */
+    function setupCards() {
+      flippedSet.clear();
+      shuffledTopics = [...themes[currentTheme].topics].sort(() => Math.random() - 0.5);
+      document.getElementById('btn-shuffle').classList.add('hidden');
+      updateStatus();
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('card-grid');
+      grid.innerHTML = '';
+      shuffledTopics.forEach((topic, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'card-wrap';
+        wrap.id = `wrap-${i}`;
+        wrap.innerHTML = `
+          <div class="card-inner" id="inner-${i}">
+            <div class="card-face card-front">
+              <span class="card-num">${i + 1}</span>
+              <div class="card-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-face card-back" id="back-${i}">
+              <span class="card-check">✅</span>
+              <p class="card-topic-text">${topic}</p>
+            </div>
+          </div>`;
+        wrap.addEventListener('click', () => flipCard(i));
+        grid.appendChild(wrap);
+      });
+    }
+
+    function flipCard(i) {
+      if (flippedSet.has(i)) return;           // already revealed
+      if (flippedSet.size >= MAX_SELECT) return; // max reached
+
+      flippedSet.add(i);
+      document.getElementById(`inner-${i}`).classList.add('flipped');
+      document.getElementById(`back-${i}`).classList.add('chosen');
+
+      updateStatus();
+
+      if (flippedSet.size === MAX_SELECT) {
+        lockRemainingCards();
+        burstConfetti();
+        document.getElementById('btn-shuffle').classList.remove('hidden');
+      }
+    }
+
+    function lockRemainingCards() {
+      for (let i = 0; i < shuffledTopics.length; i++) {
+        if (!flippedSet.has(i)) {
+          document.getElementById(`wrap-${i}`).classList.add('locked');
+        }
+      }
+    }
+
+    function updateStatus() {
+      const el = document.getElementById('pick-status');
+      const n  = flippedSet.size;
+      if (n === 0)              { el.textContent = 'Pick 2 cards'; el.classList.remove('done'); }
+      else if (n === 1)         { el.textContent = '1 of 2 — pick one more'; el.classList.remove('done'); }
+      else                      { el.textContent = '2 topics revealed 🎉'; el.classList.add('done'); }
+    }
+
+    function shuffleAgain() {
+      const btn = document.getElementById('btn-shuffle');
+      btn.classList.add('hidden');
+
+      // Flip all revealed cards back first
+      const flippedArr = [...flippedSet];
+      flippedArr.forEach((i, idx) => {
+        setTimeout(() => {
+          const inner = document.getElementById(`inner-${i}`);
+          const back  = document.getElementById(`back-${i}`);
+          inner.classList.remove('flipped');
+          back.classList.remove('chosen');
+        }, idx * 120);
+      });
+
+      // Unlock locked cards
+      document.querySelectorAll('.card-wrap.locked').forEach(w => w.classList.remove('locked'));
+      flippedSet.clear();
+      updateStatus();
+
+      // Re-shuffle topics after animation settles
+      setTimeout(() => {
+        shuffledTopics = [...themes[currentTheme].topics].sort(() => Math.random() - 0.5);
+        // Update topic text on backs without re-rendering (avoids flicker)
+        shuffledTopics.forEach((topic, i) => {
+          const el = document.querySelector(`#back-${i} .card-topic-text`);
+          if (el) el.textContent = topic;
+        });
+      }, flippedArr.length * 120 + 350);
+    }
+
+    /* ── Confetti ── */
+    const confColors = ['#f44336','#ff9800','#4caf50','#2196f3','#9c27b0','#fff176'];
+    function burstConfetti() {
+      const wrap = document.getElementById('confetti-wrap'); wrap.innerHTML = '';
+      for (let i = 0; i < 50; i++) {
+        const el = document.createElement('div'); el.className = 'confetti-piece';
+        const angle=(i/50)*360, dist=100+Math.random()*220, rad=angle*Math.PI/180, size=7+Math.random()*8;
+        el.style.cssText=`--tx:${(Math.cos(rad)*dist).toFixed(1)}px;--ty:${(Math.sin(rad)*dist-90).toFixed(1)}px;--rot:${((Math.random()-0.5)*720).toFixed(0)}deg;width:${size}px;height:${size}px;background:${confColors[i%confColors.length]};border-radius:${Math.random()>0.5?'50%':'2px'};animation:confettiFall 1.1s ${(Math.random()*0.2).toFixed(2)}s ease-out forwards;`;
+        wrap.appendChild(el);
+      }
+      setTimeout(() => wrap.innerHTML = '', 1600);
+    }
+  </script>
+</body>
+</html>

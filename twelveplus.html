@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Age 12–16 | Extempore & Debate</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(150deg, #e8f5e9 0%, #f1f8e9 50%, #e0f7fa 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 24px; width: 100%; max-width: 740px; }
+    .header-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #66bb6a, #388e3c);
+      color: white; font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; padding: 5px 18px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .header h1 { font-size: clamp(22px, 4vw, 38px); font-weight: 800; color: #1b5e20; line-height: 1.15; }
+    .header h1 span { color: #388e3c; }
+    .category-badge {
+      background: white; border-radius: 14px; padding: 12px 24px;
+      max-width: 480px; margin: 14px auto 0;
+      box-shadow: 0 4px 16px rgba(56,142,60,0.1); text-align: center;
+    }
+    .cat-name { font-size: 16px; font-weight: 700; color: #1b5e20; }
+    .cat-age  { font-size: 12px; color: #66bb6a; margin-top: 3px; }
+
+    /* ── Screens ── */
+    .screen { width: 100%; max-width: 740px; }
+    .hidden { display: none !important; }
+    .screen-title { text-align: center; color: #1b5e20; font-size: 18px; font-weight: 600; margin: 0 0 18px; }
+
+    /* ── Topic + Input Card ── */
+    .topic-input-card {
+      background: white; border-radius: 20px;
+      box-shadow: 0 6px 24px rgba(56,142,60,0.1);
+      overflow: hidden; margin-bottom: 18px;
+    }
+
+    .topic-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 20px; border-bottom: 1.5px solid #f0f0f0;
+    }
+    .t-num {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #66bb6a, #388e3c);
+      color: white; font-size: 17px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topic-header h3 { color: #1b5e20; font-size: 15px; font-weight: 700; line-height: 1.4; }
+
+    .topic-inputs { padding: 16px 20px 18px; }
+
+    .for-against-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .for-against-grid { grid-template-columns: 1fr; } }
+
+    .side-box { border-radius: 14px; padding: 14px; }
+    .side-box.for-box    { background: #f1f8f1; border: 1.5px solid #a5d6a7; }
+    .side-box.against-box { background: #fff8f0; border: 1.5px solid #ffcc80; }
+
+    .side-label {
+      font-size: 12px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .for-box   .side-label { color: #2e7d32; }
+    .against-box .side-label { color: #e65100; }
+
+    .side-box textarea {
+      width: 100%; border: none; border-radius: 8px; padding: 10px 12px;
+      font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500;
+      resize: vertical; min-height: 72px; outline: none; color: #333; line-height: 1.5;
+      background: white;
+    }
+    .for-box textarea:focus    { box-shadow: 0 0 0 2px rgba(102,187,106,0.3); }
+    .against-box textarea:focus { box-shadow: 0 0 0 2px rgba(255,152,0,0.3); }
+
+    .topic-preview {
+      margin-top: 10px; font-size: 12px; font-weight: 600;
+      color: #4caf50; min-height: 18px; text-align: center;
+    }
+    .topic-preview.warn { color: #e65100; }
+
+    /* ── Error / Global ── */
+    .error-msg { color: #c62828; font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 12px; min-height: 18px; }
+
+    /* ── Reveal Screen ── */
+    .topic-section { margin-bottom: 24px; }
+
+    .topic-section-label {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .topic-section-label .ts-num {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #66bb6a, #388e3c);
+      color: white; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topic-section-label h4 { font-size: 14px; font-weight: 700; color: #1b5e20; line-height: 1.3; }
+
+    .pairs-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .pair-row {
+      background: white; border-radius: 14px; padding: 12px 14px;
+      box-shadow: 0 3px 12px rgba(56,142,60,0.08);
+      display: grid;
+      grid-template-columns: 28px 1fr 38px 1fr;
+      align-items: center; gap: 8px;
+    }
+    @media (max-width: 480px) { .pair-row { grid-template-columns: 24px 1fr 30px 1fr; gap: 6px; } }
+
+    .pair-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #e8f5e9; color: #388e3c;
+      font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .name-chip { border-radius: 10px; padding: 8px 12px; text-align: center; }
+
+    .name-chip.chip-hidden { background: #eeeeee; }
+    .name-chip.chip-hidden .chip-label { display: none; }
+    .name-chip.chip-hidden .chip-name  { color: #bdbdbd; font-size: 18px; }
+
+    .for-chip.chip-revealed    { background: #e8f5e9; }
+    .against-chip.chip-revealed { background: #fff3e0; }
+    .for-chip.chip-revealed    .chip-label { color: #2e7d32; }
+    .against-chip.chip-revealed .chip-label { color: #e65100; }
+    .for-chip.chip-revealed    .chip-name  { color: #1b5e20; }
+    .against-chip.chip-revealed .chip-name { color: #bf360c; }
+
+    .chip-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .chip-name  { font-size: 13px; font-weight: 800; display: block; line-height: 1.25; word-break: break-word; }
+
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.7); }
+      60%  { transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .name-chip.popping { animation: popIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    .vs-tag {
+      font-size: 11px; font-weight: 800; color: #388e3c;
+      background: #e8f5e9; border-radius: 20px; padding: 4px 5px; text-align: center;
+    }
+
+    .no-pairs-note {
+      text-align: center; font-size: 13px; color: #9e9e9e; font-style: italic; padding: 12px;
+    }
+
+    /* ── Buttons ── */
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: 50px; border: none;
+      font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-green { background: linear-gradient(135deg, #66bb6a, #388e3c); color: white; box-shadow: 0 6px 20px rgba(56,142,60,0.3); }
+    .btn-green:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(56,142,60,0.4); }
+    .btn-white { background: white; color: #1b5e20; border: 2px solid #c8e6c9; box-shadow: 0 4px 14px rgba(56,142,60,0.08); }
+    .btn-white:hover { transform: translateY(-2px); border-color: #66bb6a; }
+
+    /* ── Confetti ── */
+    .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+    .confetti-piece { position: absolute; opacity: 0; top: 50%; left: 50%; }
+    @keyframes confettiFall {
+      0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-badge">🏆 Competition Day</div>
+    <h1>Extempore <span>&</span> Debate<br/>Competition</h1>
+    <div class="category-badge">
+      <div class="cat-name">Category 3 — Debate</div>
+      <div class="cat-age">Age Group: 12 – 16 years</div>
+    </div>
+  </div>
+
+  <!-- ── Screen 1: Topics + Name Entry ── -->
+  <div class="screen" id="input-screen">
+    <div class="screen-title">✨ Debate Topics & Participants</div>
+
+    <!-- Topic 1 -->
+    <div class="topic-input-card">
+      <div class="topic-header">
+        <div class="t-num">1</div>
+        <h3>Are printed books superior to e-books and audiobooks?</h3>
+      </div>
+      <div class="topic-inputs">
+        <div class="for-against-grid">
+          <div class="side-box for-box">
+            <div class="side-label">👍 For</div>
+            <textarea id="for-0" placeholder="e.g. Arjun, Priya, Riya"></textarea>
+          </div>
+          <div class="side-box against-box">
+            <div class="side-label">👎 Against</div>
+            <textarea id="against-0" placeholder="e.g. Dev, Ananya, Sahil"></textarea>
+          </div>
+        </div>
+        <div class="topic-preview" id="preview-0"></div>
+      </div>
+    </div>
+
+    <!-- Topic 2 -->
+    <div class="topic-input-card">
+      <div class="topic-header">
+        <div class="t-num">2</div>
+        <h3>AI Data centres: Driving progress at the environmental costs?</h3>
+      </div>
+      <div class="topic-inputs">
+        <div class="for-against-grid">
+          <div class="side-box for-box">
+            <div class="side-label">👍 For</div>
+            <textarea id="for-1" placeholder="e.g. Meera, Rohan, Aisha"></textarea>
+          </div>
+          <div class="side-box against-box">
+            <div class="side-label">👎 Against</div>
+            <textarea id="against-1" placeholder="e.g. Kabir, Neha, Zara"></textarea>
+          </div>
+        </div>
+        <div class="topic-preview" id="preview-1"></div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="createAllPairs()">🎲 Create All Pairs</button>
+      <a class="btn btn-white" href="index.html">← Back to Age Groups</a>
+    </div>
+  </div>
+
+  <!-- ── Screen 2: Reveal All Pairs ── -->
+  <div class="screen hidden" id="reveal-screen">
+    <div id="reveal-sections"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" id="btn-reveal-all" onclick="revealAll()">✨ Reveal All Pairs</button>
+      <button class="btn btn-green hidden" id="btn-reshuffle" onclick="reshuffleAll()">🔀 Reshuffle</button>
+      <button class="btn btn-white" onclick="goBack()">← Edit Names</button>
+    </div>
+  </div>
+
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+
+  <script>
+    const TOPICS = [
+      'Are printed books superior to e-books and audiobooks?',
+      'AI Data centres: Driving progress at the environmental costs?'
+    ];
+
+    let allPairs = [[], []]; // pairs per topic
+
+    /* ── Helpers ── */
+    function parseNames(str) {
+      return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function show(id) {
+      ['input-screen','reveal-screen'].forEach(s =>
+        document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function goBack() { show('input-screen'); }
+
+    /* ── Live previews ── */
+    [0, 1].forEach(t => {
+      ['for-' + t, 'against-' + t].forEach(id =>
+        document.getElementById(id).addEventListener('input', () => updatePreview(t)));
+    });
+
+    function updatePreview(t) {
+      const f  = parseNames(document.getElementById(`for-${t}`).value);
+      const a  = parseNames(document.getElementById(`against-${t}`).value);
+      const el = document.getElementById(`preview-${t}`);
+      if (!f.length && !a.length) { el.textContent = ''; return; }
+      const n = Math.min(f.length, a.length);
+      el.className = 'topic-preview' + (n === 0 ? ' warn' : '');
+      el.textContent = n > 0
+        ? `✅ ${f.length} For · ${a.length} Against · ${n} pair${n > 1 ? 's' : ''}`
+        : '⚠️ Need at least 1 name on each side';
+    }
+
+    /* ── Build pairs for one topic ── */
+    function buildPairsForTopic(t) {
+      const f = parseNames(document.getElementById(`for-${t}`).value);
+      const a = parseNames(document.getElementById(`against-${t}`).value);
+      const sf = [...f].sort(() => Math.random() - 0.5);
+      const sa = [...a].sort(() => Math.random() - 0.5);
+      const count = Math.min(sf.length, sa.length);
+      return Array.from({ length: count }, (_, i) => ({ for: sf[i], against: sa[i] }));
+    }
+
+    /* ── Create all pairs ── */
+    function createAllPairs() {
+      const err = document.getElementById('error-msg');
+      allPairs = [buildPairsForTopic(0), buildPairsForTopic(1)];
+
+      if (allPairs[0].length === 0 && allPairs[1].length === 0) {
+        err.textContent = '⚠️ Please enter at least one name on both sides for at least one topic.';
+        return;
+      }
+      err.textContent = '';
+      renderRevealUI();
+      show('reveal-screen');
+    }
+
+    function reshuffleAll() {
+      allPairs = [buildPairsForTopic(0), buildPairsForTopic(1)];
+      renderRevealUI();
+    }
+
+    /* ── Render hidden pairs ── */
+    function renderRevealUI() {
+      const container = document.getElementById('reveal-sections');
+      container.innerHTML = '';
+
+      [0, 1].forEach(t => {
+        const section = document.createElement('div');
+        section.className = 'topic-section';
+
+        const label = document.createElement('div');
+        label.className = 'topic-section-label';
+        label.innerHTML = `<div class="ts-num">${t + 1}</div><h4>${TOPICS[t]}</h4>`;
+        section.appendChild(label);
+
+        const list = document.createElement('div');
+        list.className = 'pairs-list';
+
+        if (allPairs[t].length === 0) {
+          const note = document.createElement('div');
+          note.className = 'no-pairs-note';
+          note.textContent = 'No participants entered for this topic.';
+          list.appendChild(note);
+        } else {
+          allPairs[t].forEach((_, i) => {
+            const row = document.createElement('div');
+            row.className = 'pair-row';
+            row.innerHTML = `
+              <div class="pair-num">${i + 1}</div>
+              <div class="name-chip for-chip chip-hidden" id="chip-for-${t}-${i}">
+                <span class="chip-label">FOR 👍</span>
+                <span class="chip-name">?</span>
+              </div>
+              <div class="vs-tag">VS</div>
+              <div class="name-chip against-chip chip-hidden" id="chip-against-${t}-${i}">
+                <span class="chip-label">AGAINST 👎</span>
+                <span class="chip-name">?</span>
+              </div>`;
+            list.appendChild(row);
+          });
+        }
+
+        section.appendChild(list);
+        container.appendChild(section);
+      });
+
+      document.getElementById('btn-reveal-all').classList.remove('hidden');
+      document.getElementById('btn-reshuffle').classList.add('hidden');
+    }
+
+    /* ── Reveal all with stagger ── */
+    function revealAll() {
+      document.getElementById('btn-reveal-all').classList.add('hidden');
+
+      // Collect all reveal actions across both topics
+      const actions = [];
+      [0, 1].forEach(t => {
+        allPairs[t].forEach((pair, i) => {
+          actions.push({ t, i, pair });
+        });
+      });
+
+      actions.forEach(({ t, i, pair }, step) => {
+        setTimeout(() => {
+          revealChip(`chip-for-${t}-${i}`, pair.for);
+          revealChip(`chip-against-${t}-${i}`, pair.against);
+        }, step * 160);
+      });
+
+      setTimeout(() => {
+        burstConfetti();
+        document.getElementById('btn-reshuffle').classList.remove('hidden');
+      }, actions.length * 160 + 200);
+    }
+
+    function revealChip(id, name) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('chip-hidden');
+      el.classList.add('chip-revealed', 'popping');
+      el.querySelector('.chip-name').textContent = name;
+      el.addEventListener('animationend', () => el.classList.remove('popping'), { once: true });
+    }
+
+    /* ── Confetti ── */
+    const confColors = ['#f44336','#ff9800','#4caf50','#2196f3','#9c27b0','#fff176'];
+    function burstConfetti() {
+      const wrap = document.getElementById('confetti-wrap'); wrap.innerHTML = '';
+      for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div'); el.className = 'confetti-piece';
+        const angle=(i/60)*360, dist=120+Math.random()*240, rad=angle*Math.PI/180, size=7+Math.random()*8;
+        el.style.cssText=`--tx:${(Math.cos(rad)*dist).toFixed(1)}px;--ty:${(Math.sin(rad)*dist-100).toFixed(1)}px;--rot:${((Math.random()-0.5)*720).toFixed(0)}deg;width:${size}px;height:${size}px;background:${confColors[i%confColors.length]};border-radius:${Math.random()>0.5?'50%':'2px'};animation:confettiFall 1.2s ${(Math.random()*0.25).toFixed(2)}s ease-out forwards;`;
+        wrap.appendChild(el);
+      }
+      setTimeout(() => wrap.innerHTML = '', 1800);
+    }
+  </script>
+</body>
+</html>
